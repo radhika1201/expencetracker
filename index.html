@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expense Tracker - Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- Authentication Card -->
+    <div class="auth-overlay" id="authOverlay">
+        <div class="auth-card" id="authCard">
+            <div class="auth-header">
+                <h2 id="authTitle">Sign In</h2>
+                <p id="authSubtitle">Welcome back! Please sign in to continue</p>
+            </div>
+            
+            <form id="authForm" class="auth-form">
+                <!-- Register Fields (hidden by default) -->
+                <div class="form-row" id="nameFields" style="display: none;">
+                    <div class="form-group">
+                        <label for="firstName">First Name</label>
+                        <input type="text" id="firstName" placeholder="Enter first name">
+                    </div>
+                    <div class="form-group">
+                        <label for="lastName">Last Name</label>
+                        <input type="text" id="lastName" placeholder="Enter last name">
+                    </div>
+                </div>
+                
+                <!-- Email Field -->
+                <div class="form-group">
+                    <label for="authEmail">Email</label>
+                    <input type="email" id="authEmail" placeholder="Enter your email" required>
+                </div>
+                
+                <!-- Password Field -->
+                <div class="form-group">
+                    <label for="authPassword">Password</label>
+                    <input type="password" id="authPassword" placeholder="Enter your password" required>
+                </div>
+                
+                <!-- Submit Button -->
+                <button type="submit" class="btn btn-primary auth-submit" id="authSubmitBtn">
+                    <i class="fas fa-sign-in-alt"></i>
+                    <span id="authSubmitText">Sign In</span>
+                </button>
+            </form>
+            
+            <!-- Toggle Link -->
+            <div class="auth-toggle">
+                <p id="authToggleText">Don't have an account? 
+                    <a href="#" id="authToggleLink">Register</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="logo">
+            <i class="fas fa-wallet"></i>
+            <h2>ExpenseTracker</h2>
+        </div>
+        <nav class="nav-menu">
+            <a href="#dashboard" class="nav-item active" data-section="dashboard">
+                <i class="fas fa-home"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="#add-transaction" class="nav-item" data-section="add-transaction">
+                <i class="fas fa-plus-circle"></i>
+                <span>Add Transaction</span>
+            </a>
+            <a href="#transactions" class="nav-item" data-section="transactions">
+                <i class="fas fa-exchange-alt"></i>
+                <span>Transactions</span>
+            </a>
+            <a href="#analytics" class="nav-item" data-section="analytics">
+                <i class="fas fa-chart-pie"></i>
+                <span>Analytics</span>
+            </a>
+            <a href="#calendar" class="nav-item" data-section="calendar">
+                <i class="fas fa-calendar-alt"></i>
+                <span>Calendar</span>
+            </a>
+            <a href="#recurring" class="nav-item" data-section="recurring">
+                <i class="fas fa-redo"></i>
+                <span>Recurring</span>
+            </a>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="user-profile">
+                <div class="user-avatar">
+                    <i class="fas fa-user"></i>
+                </div>
+                <div class="user-info">
+                    <p class="user-name">John Doe</p>
+                    <p class="user-email">john@example.com</p>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-left">
+                <button class="menu-toggle" id="menuToggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <h1 class="page-title">Dashboard</h1>
+            </div>
+            <div class="header-right">
+                <button class="notification-btn">
+                    <i class="fas fa-bell"></i>
+                    <span class="notification-badge"></span>
+                </button>
+                <button class="logout-btn" id="logoutBtn">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Logout</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Dashboard Content -->
+        <div class="dashboard-container">
+            <!-- Summary Cards -->
+            <section id="dashboard" class="summary-cards section-content">
+                <div class="card summary-card balance-card">
+                    <div class="card-icon">
+                        <i class="fas fa-wallet"></i>
+                    </div>
+                    <div class="card-content">
+                        <p class="card-label">Total Balance</p>
+                        <h2 class="card-value" id="totalBalance">0.00</h2>
+                        <p class="card-change positive">
+                            <i class="fas fa-arrow-up"></i>
+                            <span>+2.5% from last month</span>
+                        </p>
+                    </div>
+                </div>
+
+                <div class="card summary-card income-card">
+                    <div class="card-icon">
+                        <i class="fas fa-arrow-down"></i>
+                    </div>
+                    <div class="card-content">
+                        <p class="card-label">Total Income</p>
+                        <h2 class="card-value" id="totalIncome">0.00</h2>
+                        <p class="card-change positive">
+                            <i class="fas fa-arrow-up"></i>
+                            <span>+5.2% from last month</span>
+                        </p>
+                    </div>
+                </div>
+
+                <div class="card summary-card expense-card">
+                    <div class="card-icon">
+                        <i class="fas fa-arrow-up"></i>
+                    </div>
+                    <div class="card-content">
+                        <p class="card-label">Total Expenses</p>
+                        <h2 class="card-value" id="totalExpenses">0.00</h2>
+                        <p class="card-change negative">
+                            <i class="fas fa-arrow-up"></i>
+                            <span>+3.1% from last month</span>
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Charts and Form Section -->
+            <section id="add-transaction" class="content-grid section-content">
+                <!-- Add Transaction Form -->
+                <div class="card form-card">
+                    <div class="card-header">
+                        <h3>Add Transaction</h3>
+                        <i class="fas fa-plus-circle"></i>
+                    </div>
+                    <form id="transactionForm" class="transaction-form">
+                        <div class="form-group">
+                            <label for="description">Description</label>
+                            <input type="text" id="description" placeholder="Enter description" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="amount">Amount</label>
+                            <input type="number" id="amount" placeholder="Enter amount" step="0.01" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="type">Type</label>
+                            <select id="type" required>
+                                <option value="income">Income</option>
+                                <option value="expense">Expense</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="category">Category</label>
+                            <select id="category" required>
+                                <option value="Food">Food</option>
+                                <option value="Travel">Travel</option>
+                                <option value="Shopping">Shopping</option>
+                                <option value="Bills">Bills</option>
+                                <option value="Entertainment">Entertainment</option>
+                                <option value="Salary">Salary</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>
+                                <input type="checkbox" id="isRecurring">
+                                <span>Recurring Transaction</span>
+                            </label>
+                        </div>
+                        <div class="form-group recurring-options" id="recurringOptions" style="display: none;">
+                            <label for="frequency">Frequency</label>
+                            <select id="frequency">
+                                <option value="daily">Daily</option>
+                                <option value="weekly">Weekly</option>
+                                <option value="monthly">Monthly</option>
+                                <option value="yearly">Yearly</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-plus"></i>
+                            Add Transaction
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Charts -->
+                <div id="analytics" class="card chart-card section-content">
+                    <div class="card-header">
+                        <h3>Expense Distribution</h3>
+                        <div class="chart-controls">
+                            <button class="chart-btn active" data-chart="pie">
+                                <i class="fas fa-chart-pie"></i>
+                            </button>
+                            <button class="chart-btn" data-chart="bar">
+                                <i class="fas fa-chart-bar"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="expenseChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="card chart-card">
+                    <div class="card-header">
+                        <h3>Income vs Expenses</h3>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="incomeExpenseChart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Transaction History -->
+            <section id="transactions" class="transaction-section section-content">
+                <div class="card transaction-card">
+                    <div class="card-header">
+                        <h3>Recent Transactions</h3>
+                        <div class="filter-controls">
+                            <select id="categoryFilter" class="filter-select">
+                                <option value="all">All Categories</option>
+                                <option value="Food">Food</option>
+                                <option value="Travel">Travel</option>
+                                <option value="Shopping">Shopping</option>
+                                <option value="Bills">Bills</option>
+                                <option value="Entertainment">Entertainment</option>
+                                <option value="Salary">Salary</option>
+                                <option value="Other">Other</option>
+                            </select>
+                            <select id="sortBy" class="filter-select">
+                                <option value="date-desc">Newest First</option>
+                                <option value="date-asc">Oldest First</option>
+                                <option value="amount-desc">Highest Amount</option>
+                                <option value="amount-asc">Lowest Amount</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="transaction-list" id="transactionList">
+                        <!-- Transactions will be dynamically added here -->
+                        <div class="empty-state">
+                            <i class="fas fa-receipt"></i>
+                            <p>No transactions yet</p>
+                            <span>Add your first transaction to get started</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Calendar View Section -->
+            <section id="calendar" class="calendar-section section-content">
+                <div class="card calendar-card">
+                    <div class="card-header">
+                        <h3>Expense Calendar</h3>
+                        <div class="calendar-controls">
+                            <button class="calendar-nav-btn" id="prevMonth">
+                                <i class="fas fa-chevron-left"></i>
+                            </button>
+                            <span class="calendar-month" id="calendarMonth"></span>
+                            <button class="calendar-nav-btn" id="nextMonth">
+                                <i class="fas fa-chevron-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="calendar-container" id="calendarContainer">
+                        <!-- Calendar will be generated here -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Recurring Transactions Section -->
+            <section id="recurring" class="recurring-section section-content">
+                <div class="card recurring-card">
+                    <div class="card-header">
+                        <h3>Recurring Transactions</h3>
+                        <button class="btn btn-primary btn-sm" id="addRecurringBtn">
+                            <i class="fas fa-plus"></i>
+                            Add Recurring
+                        </button>
+                    </div>
+                    <div class="recurring-list" id="recurringList">
+                        <!-- Recurring transactions will be displayed here -->
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Notification Panel -->
+    <div class="notification-panel" id="notificationPanel">
+        <div class="notification-header">
+            <h3>Notifications</h3>
+            <button class="close-panel" id="closeNotifications">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="notification-content" id="notificationContent">
+            <!-- Notifications will be displayed here -->
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div class="modal" id="settingsModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Settings</h3>
+                <button class="close-modal" id="closeSettings">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="monthlyLimit">Monthly Expense Limit ($)</label>
+                    <input type="number" id="monthlyLimit" placeholder="Enter monthly limit" step="0.01">
+                </div>
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="enableNotifications">
+                        <span>Enable Notifications</span>
+                    </label>
+                </div>
+                <button class="btn btn-primary" id="saveSettings">
+                    <i class="fas fa-save"></i>
+                    Save Settings
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Calendar Day Details Modal -->
+    <div class="modal" id="dayDetailsModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="dayDetailsTitle">Transactions</h3>
+                <button class="close-modal" id="closeDayDetails">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body" id="dayDetailsContent">
+                <!-- Day transactions will be displayed here -->
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
